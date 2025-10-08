@@ -5,6 +5,7 @@ from .schemas.pet_schema import PET_SCHEMA
 
 BASE_URL = "http://5.181.109.28:9090/api/v3"
 
+
 @allure.feature("Pet")
 class TestPet:
     @allure.title("Попытка удалить несуществующего питомца")
@@ -65,3 +66,30 @@ class TestPet:
             assert response_json['name'] == payload['name'], "Имя питомца не совпадает с желаемым"
             assert response_json['status'] == payload['status'], "Статус питомца не совпадает с желаемым"
 
+    @allure.title("Добавление нового питомца c полными данными")
+    def test_add_pet_with_full_param(self):
+        with allure.step("Подготовка данных для создания питомца с полными данными"):
+            payload = {
+                "id": 10,
+                "name": "doggie",
+                "category":
+                    {"id": 1, "name": "Dogs"},
+                "photoUrls": ["string"],
+                "tags":
+                    [{"id": 0, "name": "string"}],
+                "status": "available"
+            }
+        response = requests.post(url=f"{BASE_URL}/pet", json=payload)
+        response_json = response.json()
+
+        with allure.step("Проверка статуса ответа и валидация json-схемы"):
+            assert response.status_code == 200
+            jsonschema.validate(response_json, PET_SCHEMA)
+
+        with allure.step("Проверка параметров питомца в ответе"):
+            assert response_json['id'] == payload['id'], "Id питомца не совпадает с желаемым"
+            assert response_json['name'] == payload['name'], "Имя питомца не совпадает с желаемым"
+            assert response_json['category'] == payload['category'], "Категория питомца не совпадает с желаемым"
+            assert response_json['photoUrls'] == payload['photoUrls'], "URL фото питомца не совпадает с желаемым"
+            assert response_json['tags'] == payload['tags'], "Тэги питомца не совпадают с желаемыми"
+            assert response_json['status'] == payload['status'], "Статус питомца не совпадает с желаемым"
